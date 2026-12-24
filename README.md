@@ -1,14 +1,21 @@
-# LUME 다운로드
+# LUME · ROME 다운로드
 
-GitHub 회원가입과 로그인 없이 사용할 수 있습니다. 컴퓨터에 맞는 파일 한 개를 받으세요.
+로그인이나 회원가입 없이 사용할 수 있습니다. 필요한 프로그램을 골라 사용 중인 컴퓨터에 맞는 링크를 누르세요.
 
-| 컴퓨터 | 최신 버전 | 처음 실행할 때 |
-| --- | --- | --- |
-| Windows 64비트 | **[LUME.exe 다운로드](https://github.com/JVkimJH/LUME-Downloads/releases/download/windows-x64/LUME.exe)** | 전용 폴더에 저장한 후 더블클릭하세요. |
-| Mac · Apple Silicon | **[LUME.app.zip 다운로드](https://github.com/JVkimJH/LUME-Downloads/releases/download/macos-arm64/LUME.app.zip)** | 압축을 풀고 LUME.app을 응용 프로그램으로 옮겨 여세요. |
+| 프로그램 | Windows 64비트 | Mac · Apple Silicon |
+|---|---|---|
+| **LUME** 사진 정리·앨범 제작 | [LUME.exe 다운로드](https://github.com/JVkimJH/LUME-Downloads/releases/download/windows-x64/LUME.exe) | [LUME.app.zip 다운로드](https://github.com/JVkimJH/LUME-Downloads/releases/download/macos-arm64/LUME.app.zip) |
+| **ROME** 사진 뷰어·셀렉 | [ROME.exe 다운로드](https://github.com/JVkimJH/ROME-Downloads/releases/download/windows-x64/ROME.exe) | [ROME.app.zip 다운로드](https://github.com/JVkimJH/ROME-Downloads/releases/download/macos-arm64/ROME.app.zip) |
 
-처음 한 번만 새 파일을 받아 주세요. 이후 앱을 열 때 새 버전이 있으면 내려받아 서명을 확인하고 실행합니다. 업데이트를 받을 수 없으면 기존 버전으로 열립니다. GitHub CLI 설치나 터미널 입력은 필요 없습니다.
+## 처음 실행할 때
 
-배포용 인증서 서명 및 Apple 공증 전입니다. 처음 실행할 때 운영체제에서 경고가 표시될 수 있습니다. 다운로드 출처와 파일명을 확인하세요.
+- **Windows**에서는 내려받은 EXE를 앱별 폴더에 저장하고 두 번 클릭하세요. 기존 ROME 설정과 별점을 이어 쓰려면 기존 data 폴더 옆에 ROME.exe를 두세요.
+- **Mac**에서는 ZIP을 두 번 클릭해 압축을 풀고, 앱을 응용 프로그램 폴더로 옮겨 여세요. Apple 메뉴에서 ‘이 Mac에 관하여’를 눌러 칩이 Apple M 시리즈인지 확인할 수 있습니다. Intel Mac은 지원하지 않습니다.
 
-릴리스에 함께 있는 update.json은 앱이 자동으로 읽는 파일입니다. 따로 받을 필요가 없습니다.
+Apple 공증 및 Windows 배포용 인증서 서명 전이라 운영체제가 실행을 차단할 수 있습니다. 출처가 불분명한 파일은 실행하지 마세요.
+
+## 업데이트
+
+이전 버전을 쓰고 계셔도 위 링크에서 한 번 새로 받아 주세요. 이후 앱을 열 때 최신 버전을 확인하고 서명이 유효한 업데이트를 자동으로 적용합니다. 연결되지 않으면 기존 버전으로 열립니다.
+
+GitHub CLI와 터미널 명령은 필요 없습니다. 상단의 Code 메뉴나 릴리스의 Source code, update.json은 받지 않으셔도 됩니다.
