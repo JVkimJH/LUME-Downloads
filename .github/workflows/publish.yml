@@ -1,0 +1,64 @@
+name: Publish desktop download
+on:
+  push:
+    branches: ['incoming-*']
+permissions:
+  contents: write
+concurrency:
+  group: public-${{ github.ref_name && startsWith(github.ref_name, 'incoming-windows-') && 'windows' || 'mac' }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="LUME"
+          [[ "$GITHUB_REPOSITORY" == "JVkimJH/$app-Downloads" ]]
+          [[ "$GITHUB_REF_NAME" =~ ^incoming-(windows-x64|macos-arm64)-([0-9]+)$ ]]
+          channel="${BASH_REMATCH[1]}"
+          build="${BASH_REMATCH[2]}"
+          asset="$app.exe"
+          if [[ "$channel" == macos-arm64 ]]; then asset="$app.app.zip"; fi
+          jq -e --arg a "$asset" --arg p "$app" --arg c "$channel" --argjson n "$build"               '.asset==$a and .app==$p and .channel==$c and .build==$n' update.json
+          echo '302a300506032b65700321003e83546b9b6e26f868a41e73d12b9b3adb758560128a994affc7ec74d6877668' | xxd -r -p > public.der
+          jq -cSj 'del(.signature)' update.json > message
+          jq -r .signature update.json | base64 -d > signature
+          openssl pkeyutl -verify -pubin -inkey public.der -keyform DER -rawin -in message -sigfile signature
+          cat payload-??? > "$asset"
+          [[ "$(sha256sum "$asset" | cut -d' ' -f1)" == "$(jq -r .sha256 update.json)" ]]
+          api="repos/$GITHUB_REPOSITORY/releases"
+          if gh release view "$channel" >/dev/null 2>&1; then
+            old=$(gh api "$api/tags/$channel" --jq '.assets[] | select(.name=="update.json") | .label')
+            if [[ "$old" =~ ^build-([0-9]+)$ ]] && (( BASH_REMATCH[1] >= build )); then exit 0; fi
+            for file in "$asset" update.json; do
+              pending="$build-$file"
+              mv "$file" "$pending"
+              gh release upload "$channel" "$pending#build-$build"
+              gh api "$api/tags/$channel" > release.json
+              new_id=$(jq -er --arg f "$pending" '.assets[]|select(.name==$f)|.id' release.json)
+              old_id=$(jq -er --arg f "$file" '.assets[]|select(.name==$f)|.id' release.json)
+              [[ "$(gh api "$api/assets/$new_id" --jq .digest)" == "sha256:$(sha256sum "$pending" | cut -d' ' -f1)" ]]
+              gh api -X PATCH "$api/assets/$old_id" -f name="old-$old_id-$file" --silent
+              if ! gh api -X PATCH "$api/assets/$new_id" -f name="$file" --silent; then
+                gh api -X PATCH "$api/assets/$old_id" -f name="$file" --silent
+                exit 1
+              fi
+              gh api -X DELETE "$api/assets/$old_id"
+            done
+          else
+            gh release create "$channel" --target main --latest=false --title "$app · $channel"               --notes "[$app 다운로드 및 설치 안내](https://github.com/$GITHUB_REPOSITORY)"               "$asset#build-$build" "update.json#build-$build"
+          fi
+          gh api "$api/tags/$channel" --jq '.assets[].browser_download_url'
+      - name: Remove completed transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
